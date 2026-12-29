@@ -11,7 +11,7 @@ require_once 'constants.php';
 require 'utils.php';
 
 class SayYesSite extends Site {
-    public $version = '3.1.2';
+    public $version = '3.1.3';
 
 	function __construct() {
         // add_theme_support('html5');
@@ -156,8 +156,6 @@ class SayYesSite extends Site {
         $context['JIVOSITE_KEY'] = JIVOSITE_KEY;
 
         $context['RECAPTCHA_KEY'] = RECAPTCHA_KEY;
-        $context['RECAPTCHA_SCORE'] = RECAPTCHA_SCORE;
-        $context['RECAPTCHA_URL'] = RECAPTCHA_URL;
 
         $context['REQUEST_URL'] = REQUEST_URL;
         $context['TEST_URL'] = TEST_URL;
