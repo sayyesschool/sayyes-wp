@@ -12,7 +12,7 @@ export function getRecaptcha() {
         }
 
         grecaptcha.ready(() => {
-            grecaptcha.execute(window.RECAPTCHA_KEY, { action: 'submit' })
+            Promise.resolve(grecaptcha.execute(window.RECAPTCHA_KEY, { action: 'submit' }))
                 .then(resolve, fail)
                 .finally(() => clearTimeout(timeout));
         });

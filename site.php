@@ -11,7 +11,7 @@ require_once 'constants.php';
 require 'utils.php';
 
 class SayYesSite extends Site {
-    public $version = '3.1.3';
+    public $version = '3.1.4';
 
 	function __construct() {
         // add_theme_support('html5');
