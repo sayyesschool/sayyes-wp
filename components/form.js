@@ -1,3 +1,6 @@
+import { getRecaptcha } from '../scripts/recaptcha';
+import { getUTM } from '../scripts/utm';
+
 import Component from './component';
 
 const valueMap = {
@@ -54,36 +57,31 @@ export default class Form extends Component {
 
             this.setLoading(true);
 
-            getRecaptcha().then(recaptcha => {
-                // if (!recaptcha.success || recaptcha.score < window.RECAPTCHA_SCORE)
-                //     throw 'ReCAPTCHA test failed';
-
-                fetch(REQUEST_URL, {
+            getRecaptcha()
+                .then(captchaToken => fetch(REQUEST_URL, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json; charset=utf-8',
                     },
                     body: JSON.stringify({
                         ...data,
-                        captcha: recaptcha.success,
+                        utm: getUTM(),
+                        captchaToken
                     })
-                })
-                    .then(response => response.json())
-                    .then(response => {
-                        if (response.ok) {
-                            window.dispatchEvent(new CustomEvent(`${this.constructor.name}.sent`));
-                        } else if (response.error) {
-                            throw response;
-                        }
-                    }).catch(error => {
-                        window.dispatchEvent(new CustomEvent(`${this.constructor.name}.error`, {
-                            detail: error
-                        }));
-                    }).finally(() => {
-                        this.setLoading(false);
-                        this.element.reset();
-                    });
-            });
+                }))
+                .then(response => response.json())
+                .then(response => {
+                    if (!response.ok) throw response;
+
+                    window.dispatchEvent(new CustomEvent(`${this.constructor.name}.sent`));
+                }).catch(error => {
+                    window.dispatchEvent(new CustomEvent(`${this.constructor.name}.error`, {
+                        detail: error
+                    }));
+                }).finally(() => {
+                    this.setLoading(false);
+                    this.element.reset();
+                });
         }, 0);
     }
 
@@ -102,23 +100,3 @@ export class RequestForm extends Form {
     static name = 'request-form';
 }
 
-function getRecaptcha() {
-    return new Promise((resolve, reject) => {
-        grecaptcha.ready(() => {
-            return grecaptcha.execute(window.RECAPTCHA_KEY, { action: 'submit' })
-                .then(token => fetch(window.RECAPTCHA_URL, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json; charset=utf-8',
-                    },
-                    body: JSON.stringify({
-                        action: 'submit',
-                        token
-                    })
-                }))
-                .then(res => res.json())
-                .then(resolve)
-                .catch(reject);
-        });
-    });
-}

@@ -14,6 +14,9 @@ import { setupEvents } from './events';
 import './scroll';
 import './share';
 import './tel-input';
+import { saveUTM } from './utm';
+
+saveUTM();
 
 Accordion.init();
 Header.init();

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'preact/hooks';
 
+import { getRecaptcha } from '../../scripts/recaptcha';
+
 import { emitEvent } from '../helpers/event';
 import { getUTM } from '../helpers/utm';
 
@@ -16,7 +18,7 @@ export function useTest() {
     const submitResults = useCallback(data => {
         const utm = getUTM();
 
-        return fetch(window.TEST_URL, {
+        return getRecaptcha().then(captchaToken => fetch(window.TEST_URL, {
             method: 'post',
             headers: {
                 'Content-Type': 'application/json; charset=utf-8'
@@ -24,9 +26,10 @@ export function useTest() {
             body: JSON.stringify({
                 ...data,
                 answers,
-                utm
+                utm,
+                captchaToken
             })
-        }).then(response => {
+        })).then(response => {
             if (!response.ok) {
                 return response.json().then(data => {
                     throw data;
